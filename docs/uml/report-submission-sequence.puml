@@ -1,36 +1,52 @@
 @startuml
 actor "Buerger / anonymer Besucher" as User
-participant "Frontend\nneue-meldung.js" as Frontend
+participant "Frontend\nneue-meldung.js + api.js" as Frontend
+participant "Spring Security\nFilter / CSRF" as Security
 participant "ReportController" as Controller
 participant "AuthenticatedUserResolver" as Resolver
 participant "ImageDataService" as Images
 participant "ReportService" as Service
 participant "ReportRepository" as Repository
+participant "ApiResponseMapper" as Mapper
+participant "ApiExceptionHandler" as Errors
 database "SQLite" as DB
 
-User -> Frontend : Meldungsformular absenden
-Frontend -> Controller : POST /api/reports\n(Titel, Kategorie, Text, Position, Foto?)
+User -> Frontend : Formular mit Titel, Kategorie,\nText, Position und Foto? absenden
+Frontend -> Security : GET /api/auth/csrf
+Security --> Frontend : CSRF-Token + Cookie
+Frontend -> Security : POST /api/reports\nJSON + CSRF-Header + Cookies
+Security -> Controller : CSRF geprueft;\nPOST ist fuer Besucher erlaubt
 Controller -> Resolver : currentUser(session)
 Resolver --> Controller : Buerger oder null (anonym)
 
-opt Foto wurde uebermittelt
-  Controller -> Images : saveDataUrl(photoData)
-  Images --> Controller : photoPath
-end
-
-alt Eingaben gueltig und Speichern erfolgreich
-  Controller -> Service : createReport(userId?, Felder, photoPath)
-  Service -> Service : Eingaben und Koordinaten validieren
-  Service -> Repository : save(report)
-  Repository -> DB : INSERT INTO reports
-  DB --> Repository : generierte ID
-  Repository --> Service : gespeicherte Meldung
-  Service --> Controller : Report
-  Controller --> Frontend : 201 Created + Meldungsdaten
-  Frontend --> User : Erfolg anzeigen
-else Validierung oder Speichern schlaegt fehl
-  Controller -> Images : gespeichertes Foto entfernen (falls vorhanden)
-  Controller --> Frontend : Fehlerantwort
+alt Mitarbeiter oder Administrator
+  Controller --> Frontend : 403 Forbidden
   Frontend --> User : Fehlermeldung anzeigen
+else Anonym oder Buerger
+  opt Foto wurde uebermittelt
+    Controller -> Images : validieren und speichern
+    Images --> Controller : photoPath
+  end
+
+  alt Meldung erfolgreich gespeichert
+    Controller -> Service : createReport(userId?, Felder, photoPath)
+    Service -> Service : Pflichtfelder, Kategorie,\nDefektart und Koordinaten validieren
+    Service -> Repository : save(report)
+    Repository -> DB : INSERT INTO reports
+    DB --> Repository : generierte ID
+    Repository --> Service : gespeicherte Meldung
+    Service --> Controller : Report
+    Controller -> Mapper : report(report, viewer)
+    Mapper --> Controller : JSON-Daten inkl. Stimmenzahl
+    Controller --> Frontend : 201 Created + report
+    Frontend --> User : Erfolg; Weiterleitung zu\nHauptseite oder "Meine Meldungen"
+  else Validierung oder Speichern fehlgeschlagen
+    opt Foto wurde bereits gespeichert
+      Controller -> Images : gespeichertes Foto entfernen
+    end
+    Controller -> Errors : Ausnahme in API-Fehler umwandeln
+    Errors --> Frontend : JSON-Fehlerantwort
+    Frontend --> User : Fehlermeldung anzeigen
+  end
 end
 @enduml

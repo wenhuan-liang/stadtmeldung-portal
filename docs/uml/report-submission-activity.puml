@@ -12,17 +12,34 @@ endif
 :Optional ein Foto auswaehlen;
 :Formular absenden;
 
-if (Eingaben gueltig?) then (ja)
-  :POST /api/reports;
-  if (Foto vorhanden?) then (ja)
-    :Foto validieren und in uploads/ speichern;
+if (Frontend-Eingaben gueltig?) then (ja)
+  :CSRF-Token abrufen;
+  :POST /api/reports mit JSON und Token;
+
+  if (Nutzer anonym oder Buerger?) then (ja)
+    if (Foto vorhanden?) then (ja)
+      :Foto serverseitig validieren\nund in uploads/ speichern;
+    else (nein)
+    endif
+
+    :Meldungsfelder serverseitig validieren;
+    if (Meldung gueltig und Speichern erfolgreich?) then (ja)
+      :Meldung mit Status NEW in SQLite speichern;
+      :201-Antwort mit Meldungsdaten senden;
+      :Zur Hauptseite oder\n"Meine Meldungen" weiterleiten;
+    else (nein)
+      if (Foto wurde gespeichert?) then (ja)
+        :Gespeichertes Foto wieder entfernen;
+      else (nein)
+      endif
+      :API-Fehler in der Oberflaeche anzeigen;
+    endif
   else (nein)
+    :Mitarbeiter/Admin erhalten 403;
+    :Fehlermeldung anzeigen;
   endif
-  :Meldung validieren;
-  :Meldung in SQLite speichern;
-  :Erfolg anzeigen;
 else (nein)
-  :Validierungsfehler anzeigen;
+  :Frontend-Validierungsfehler anzeigen;
 endif
 
 stop

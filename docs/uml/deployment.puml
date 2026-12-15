@@ -8,30 +8,46 @@ node "Lokaler Computer" as Computer {
   }
 
   node "Java 17+ / Spring Boot" as App {
-    component "REST-API\n127.0.0.1:3000" as API
-    component "Spring Security\nSession + CSRF" as SpringSecurity
-    component "Geplante Bereinigung\n(7 Tage nach Erledigung)" as Cleanup
+    component "Statische Dateien + REST-API\n127.0.0.1:3000" as WebApi
+    component "Spring Security\nSession + Rollen + CSRF" as SpringSecurity
+    component "CompletedReportCleanupJob\nStart und stuendliche Pruefung" as Cleanup
   }
 
-  database "SQLite\nportal.db" as DB
+  database "SQLite\nportal.db\n(PORTAL_DB_PATH)" as DB
   folder "Uploads\nuploads/" as Uploads
 }
 
 cloud "Internet" as Internet {
-  node "OpenStreetMap Tile-Server" as OSM
+  node "OpenStreetMap\nTile-Server" as OSM
+  node "unpkg.com\nLeaflet CSS / JavaScript" as Unpkg
+  node "Google Fonts" as Fonts
 }
 
-Browser --> API : HTTP auf localhost\nREST /api/*
-API --> SpringSecurity
-API --> DB : JDBC
-API --> Uploads : Fotos lesen / schreiben
-Cleanup --> DB : abgelaufene Meldungen loeschen
+Browser --> WebApi : HTTP auf localhost\nOberflaeche und /api/*
+WebApi --> SpringSecurity : API-Anfragen
+WebApi --> DB : JDBC
+WebApi --> Uploads : Fotos lesen / schreiben
+Cleanup --> DB : erledigte Meldungen\nnach 7 Tagen loeschen
 Cleanup --> Uploads : zugehoerige Fotos loeschen
 Leaflet --> OSM : Kartenkacheln
+Browser --> Unpkg : Leaflet-Dateien
+Browser --> Fonts : Merriweather-Schrift
 
 note right of Computer
-  Standardmaessig ist der Server nur
-  auf dem eigenen Computer erreichbar.
+  Der Server lauscht standardmaessig nur
+  auf 127.0.0.1 und ist damit nicht aus
+  dem lokalen Netzwerk erreichbar.
   Datenbank und Uploads bleiben lokal.
+end note
+
+note bottom of SpringSecurity
+  JSESSIONID-Cookie: HttpOnly und SameSite=Strict.
+  Schreibende API-Anfragen benoetigen zusaetzlich
+  einen CSRF-Token.
+end note
+
+note bottom of Cleanup
+  Erste Pruefung beim Start;
+  danach mit einer Stunde Abstand.
 end note
 @enduml

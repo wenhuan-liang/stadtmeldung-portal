@@ -25,7 +25,6 @@ class Report {
   status: Status
   createdAt: LocalDateTime
   updatedAt: LocalDateTime
-  completedAt: LocalDateTime?
 }
 
 class Comment {
@@ -46,6 +45,7 @@ class Attachment {
 }
 
 class ReportVote <<SQLite-Tabelle>> {
+  id: Long
   reportId: Long
   userId: Long
   createdAt: LocalDateTime
@@ -86,6 +86,11 @@ note right of Report
   userId ist optional:
   anonyme Meldungen haben
   keinen zugeordneten Benutzer.
+
+  Die SQLite-Tabelle reports enthaelt
+  zusaetzlich completed_at fuer die
+  7-Tage-Loeschfrist. Dieses Feld ist
+  derzeit nicht Teil des Java-Modells Report.
 end note
 
 note right of Comment
@@ -94,13 +99,25 @@ note right of Comment
   Mitarbeiterkommentar.
 end note
 
+note bottom of Category
+  Die Oberflaeche nutzt die Kategorien
+  Defekt, Verunreinigung, Parkvergehen
+  und Sonstiges. defectType ist ein
+  separates String-Feld mit Werten wie
+  POTHOLE, ROAD_SURFACE, SIDEWALK,
+  STREETLIGHT, TRAFFIC_SIGN,
+  BENCH_OR_PLAYGROUND und OTHER_DEFECT.
+end note
+
 note bottom of Attachment
   Dateiinhalt liegt im Ordner uploads/.
   In SQLite wird nur der Dateipfad gespeichert.
+  Die Anhangs-API ist derzeit nicht in
+  der Benutzeroberflaeche eingebunden.
 end note
 
 note bottom of ReportVote
-  Die Stimmen werden in SQLite gespeichert;
+  report_votes ist eine SQLite-Tabelle;
   dafuer existiert derzeit keine eigene
   Java-Model-Klasse.
 end note

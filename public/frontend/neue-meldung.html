@@ -6,7 +6,7 @@
   <title>FixMyCity – Neue Meldung</title>
   <link rel="icon" type="image/svg+xml" href="/frontend/fixmycity-logo.svg">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body data-page="neue-meldung">
   <header class="navbar">
@@ -18,7 +18,10 @@
       <a href="index.html" class="tab">Hauptseite</a>
       <a href="meine-meldungen.html" class="tab citizen-only">Meine Meldungen</a>
     </nav>
-    <div class="navbar-auth" id="navbar-auth"></div>
+    <div class="navbar-actions">
+      <a class="nav-auth-link navbar-home-link" href="login.html#platform-info-title">Zur Startseite</a>
+      <div class="navbar-auth" id="navbar-auth"></div>
+    </div>
   </header>
 
   <main class="layout">

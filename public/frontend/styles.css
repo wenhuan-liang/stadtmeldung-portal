@@ -828,12 +828,18 @@ body {
 
 /* ---- Navbar Auth ---- */
 
-.navbar-auth {
+.navbar-actions {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 10px;
   padding-right: 16px;
+}
+
+.navbar-auth {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .nav-user {
@@ -1267,7 +1273,7 @@ body {
     white-space: normal;
   }
 
-  .navbar-auth {
+  .navbar-actions {
     order: 2;
     padding-right: 0;
   }

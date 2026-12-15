@@ -11,28 +11,28 @@ actor "System (Scheduler)" as Scheduler
 Admin --|> Employee
 
 rectangle "FixMyCity" {
-  usecase "Meldungen auf Karte\nund in Liste ansehen" as UC_Browse
-  usecase "Meldung anonym\neinreichen" as UC_AnonymousReport
+  usecase "Meldungen auf Karte\nund in Liste ansehen,\nfiltern und sortieren" as UC_Browse
+  usecase "Meldung einreichen\n(anonym oder als Buerger)" as UC_Report
   usecase "Buergerkonto erstellen" as UC_Register
   usecase "Anmelden / abmelden" as UC_Login
-  usecase "Eigene Meldungen\nund Beteiligung ansehen" as UC_Mine
+  usecase "Eigene Meldungen\nund Beteiligungen ansehen" as UC_Mine
   usecase "Fuer Meldung stimmen /\nStimme zuruecknehmen" as UC_Vote
   usecase "Oeffentliches Update\nmit optionalem Foto ergaenzen" as UC_Update
-  usecase "Anhang an eigene\nMeldung verwalten" as UC_Attachment
+  usecase "Anhang an eigene\nMeldung verwalten\n<<API-only>>" as UC_Attachment
   usecase "Meldungsstatus aendern" as UC_Status
   usecase "Interne Notiz\nzu Meldung hinzufuegen" as UC_Internal
-  usecase "Erledigte Meldung loeschen" as UC_Delete
-  usecase "Erledigte Meldung nach 7 Tagen\nautomatisch loeschen" as UC_AutoDelete
+  usecase "Erledigte Meldung\nmanuell loeschen" as UC_Delete
+  usecase "Erledigte Meldung\nautomatisch loeschen" as UC_AutoDelete
   usecase "Mitarbeiterkonten\nanlegen und loeschen" as UC_Employees
 }
 
 Anonymous --> UC_Browse
-Anonymous --> UC_AnonymousReport
+Anonymous --> UC_Report
 Anonymous --> UC_Register
 Anonymous --> UC_Login
 
 Citizen --> UC_Browse
-Citizen --> UC_AnonymousReport
+Citizen --> UC_Report
 Citizen --> UC_Login
 Citizen --> UC_Mine
 Citizen --> UC_Vote
@@ -55,7 +55,12 @@ end note
 
 note bottom of UC_Delete
   Nur Meldungen mit Status "Erledigt"
-  koennen geloescht werden.
+  koennen manuell geloescht werden.
+end note
+
+note bottom of UC_AutoDelete
+  Sieben Tage nach der Erledigungsmarkierung;
+  Pruefung beim Start und danach stuendlich.
 end note
 
 note bottom of UC_Attachment

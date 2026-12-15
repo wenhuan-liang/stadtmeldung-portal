@@ -14,6 +14,7 @@ async function requestAccount(endpoint, username, password) {
 function showView(id) {
   document.querySelectorAll('.auth-view').forEach(v => v.style.display = 'none');
   document.getElementById(id).style.display = 'flex';
+  document.querySelector('.navbar-home-link').hidden = id === 'view-role';
 }
 
 function showError(elId, msg) {
@@ -60,6 +61,23 @@ document.addEventListener('DOMContentLoaded', () => {
   if (window.location.hash === '#user') {
     showView('view-user-login');
   }
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#user') {
+      showView('view-user-login');
+    } else if (window.location.hash === '#platform-info-title') {
+      showView('view-role');
+    }
+  });
+  const homeLink = document.querySelector('.navbar-home-link');
+  homeLink.addEventListener('click', event => {
+    const homeUrl = new URL(homeLink.href);
+    if (homeUrl.pathname === window.location.pathname
+        && homeUrl.search === window.location.search) {
+      event.preventDefault();
+      window.history.replaceState(null, '', homeUrl.href);
+      showView('view-role');
+    }
+  });
   document.getElementById('btn-role-user').addEventListener('click', () => showView('view-user-login'));
   document.getElementById('btn-role-staff').addEventListener('click', () => showView('view-staff-login'));
   document.getElementById('link-to-register').addEventListener('click', e => { e.preventDefault(); showView('view-user-register'); });

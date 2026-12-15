@@ -142,10 +142,16 @@ Die separaten Anhang-Endpunkte sind im Backend verfügbar, aber noch nicht an di
 
 ## Qualitätssicherung
 
-Automatisierte Backend-Funktionstests ausführen:
+Automatisierte Unit-, API- und SQLite-Integrationstests ausführen. Die Tests verwenden ausschließlich eine separate Datenbank unter `target/test-db/`:
 
 ```powershell
 mvn test
 ```
 
-Die Tests prüfen unter anderem Benutzernamen-/Passwortvalidierung, Passwortprüfung, konkrete Defektarten, Koordinatenvalidierung, Admin-Berechtigung beim Erstellen und Löschen von Mitarbeiterkonten, Statusänderungen, Löschen erledigter Meldungen, interne Kommentare mit Rollenprüfung, Bürgerstimmen mit Zurücknehmen und die Rollen-/Inhaltsvalidierung bei Fortschrittsinformationen. Ergänzend sollten die Benutzerfreundlichkeit und die Oberfläche manuell geprüft werden: anonyme Meldung ohne Konto, erste Admin-Einrichtung, Mitarbeiterkonto erstellen/löschen, Mitarbeiteranmeldung, Mitarbeiter-Dashboard ohne Erfassungsfunktionen und Statuswechsel sowie Bürgerregistrierung und -login, Karte/GPS, Foto-Upload, Stimmen, Updates mit Foto, interne Team-Kommentare und „Meine Meldungen“.
+Selenium-End-to-End-Tests mit installiertem Chrome starten:
+
+```powershell
+mvn test -Pe2e
+```
+
+Die Testdokumentation ist unter [`docs/testdokumentation.md`](./docs/testdokumentation.md) und der Leitfaden für manuelle Usability-Tests unter [`docs/usability-test.md`](./docs/usability-test.md) zu finden. Ergänzend sollten echte Benutzer die Verständlichkeit der Oberfläche, insbesondere am Smartphone, manuell prüfen.

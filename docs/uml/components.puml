@@ -2,97 +2,48 @@
 left to right direction
 skinparam componentStyle rectangle
 
-actor "Nutzer\n(Buerger / Stadt-Team)" as User
+actor "Nutzer\n(Besucher, Buerger,\nStadt-Team)" as User
 
-package "Browser" {
-  [FixMyCity Frontend\nHTML / CSS / JavaScript] as Frontend
-  [Leaflet-Kartenansicht] as Leaflet
-}
-
-package "Spring-Boot-Anwendung" {
-  package "REST-Controller" {
-    [AuthController]
-    [ReportController]
-    [CommentController]
-    [ReportVoteController]
-    [AttachmentController]
-    [AdminEmployeeController]
-  }
-
-  [Spring Security\nSitzung / CSRF / Rollen] as Security
-  package "Service-Schicht" {
-    [UserService]
-    [ReportService]
-    [CommentService]
-    [ReportVoteService]
-    [AttachmentService]
-    [ImageDataService]
-    [CompletedReportCleanupJob]
-  }
-
-  package "Repository-Schicht" {
-    [UserRepository]
-    [ReportRepository]
-    [CommentRepository]
-    [ReportVoteRepository]
-    [AttachmentRepository]
-  }
-}
+component "FixMyCity-Oberflaeche\nHTML / CSS / JavaScript" as Frontend
+component "Spring Security\nFilter, Rollen, CSRF, Session\nAuthenticationManager,\nDatabaseUserDetailsService,\nActiveSessionRegistry" as Security
+component "REST-Controller\nAuth, Report, Comment, Vote,\nAttachment, AdminEmployee\nAPI-Helfer: Resolver, Mapper,\nFehlerbehandlung" as Controllers
+component "Services\nUser, Report, Comment,\nVote, Attachment, BCrypt\nImageDataService" as Services
+component "Datenzugriff\nRepository-Schnittstellen\nSQLite/JDBC-Implementierungen\nResultSet-Mapper" as Repositories
+component "ConnectionProvider /\nDatabaseManager" as Connections
+component "CompletedReportCleanupJob\nStart und stuendliche Pruefung" as Cleanup
+component "Leaflet-Kartenansicht" as Leaflet
+component "WebConfig\nliefert public/frontend/ und /uploads/" as WebConfig
 
 database "SQLite\nportal.db" as SQLite
 folder "Dateisystem\nuploads/" as Uploads
 cloud "OpenStreetMap\nTile-Server" as OSM
 
 User --> Frontend
-Frontend --> Security : REST-Aufrufe\nund Sitzungscookie
-Frontend --> [AuthController] : /api/auth/*
-Frontend --> [ReportController] : /api/reports
-Frontend --> [CommentController] : /api/reports/{id}/comments
-Frontend --> [ReportVoteController] : /api/reports/{id}/votes
-Frontend ..> [AttachmentController] : REST-Endpunkte vorhanden,\naktuell nicht im UI eingebunden
-Frontend --> [AdminEmployeeController] : /api/admin/employees
+Frontend --> Security : Same-Origin-API\nJSESSIONID + CSRF-Header
+Security --> Controllers : authentifiziert / autorisiert
+Controllers --> Services
+Services --> Repositories
+Repositories --> Connections
+Connections --> SQLite : JDBC
+Services --> Uploads : ImageDataService verwaltet Dateien
+Cleanup --> Repositories : abgelaufene Meldungen\nund zugehoerige Daten
+Cleanup --> Uploads : zugehoerige Dateien entfernen
 Frontend --> Leaflet
 Leaflet --> OSM : Kartenkacheln
-
-[AuthController] --> [UserService]
-[ReportController] --> [ReportService]
-[ReportController] --> [ImageDataService]
-[CommentController] --> [CommentService]
-[CommentController] --> [ImageDataService]
-[ReportVoteController] --> [ReportVoteService]
-[AttachmentController] --> [AttachmentService]
-[AttachmentController] --> [ImageDataService]
-[AdminEmployeeController] --> [UserService]
-
-[UserService] --> [UserRepository]
-[ReportService] --> [ReportRepository]
-[CommentService] --> [CommentRepository]
-[ReportVoteService] --> [ReportVoteRepository]
-[AttachmentService] --> [AttachmentRepository]
-[CompletedReportCleanupJob] --> [ReportRepository]
-[CompletedReportCleanupJob] --> [CommentRepository]
-[CompletedReportCleanupJob] --> [AttachmentRepository]
-[CompletedReportCleanupJob] --> [ImageDataService]
-
-[UserRepository] --> SQLite
-[ReportRepository] --> SQLite
-[CommentRepository] --> SQLite
-[ReportVoteRepository] --> SQLite
-[AttachmentRepository] --> SQLite
-[ImageDataService] --> Uploads
+WebConfig --> Frontend : statische Dateien
+WebConfig --> Uploads : /uploads/
 
 note bottom of Security
-  Schreibzugriffe sind durch
-  Rollen und CSRF-Schutz abgesichert.
+  Schreibende Browser-Anfragen benoetigen
+  einen gueltigen CSRF-Token im Header.
 end note
 
-note bottom of [AttachmentController]
-  Der separate Anhangsablauf ist derzeit
-  nicht in der Benutzeroberflaeche eingebunden.
+note bottom of Controllers
+  Separate Anhangs-Endpunkte sind vorhanden,
+  aber derzeit nicht an die Oberflaeche angebunden.
 end note
 
-note bottom of [CompletedReportCleanupJob]
-  Erledigte Meldungen werden nach
-  sieben Tagen automatisch geloescht.
+note bottom of Cleanup
+  Loeschfrist: sieben Tage ab Erledigung.
 end note
 @enduml
